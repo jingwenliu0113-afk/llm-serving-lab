@@ -26,6 +26,9 @@
 >
 > **SPEC 要求的 deployment decision table 的推導規則見 decision 021**（2026-10-10，在 Mac a2、正式 quality、正式 Core B 的分析之前寫定）。
 > 決策表是描述性整理，不是新的檢定；本文的 hypothesis、門檻、metric、protocol 都不變。
+>
+> **正式 Core B mixed 第一次執行因 client 缺 pandas 全部失敗（沒有送出任何 request），見 decision 022**：
+> 補裝 pandas（hash lock，server 不使用）後以新 session 重跑；007 的 mixed 定義與所有規則不變。
 
 > **狀態：第 1–5 節 FROZEN (Stage A)，2026-10-09**（harness commit `5b0af5f41c604b51c42d8d691ef5a3839762fcc5`，
 > `pins.toml` `freeze.mac = true`）。
