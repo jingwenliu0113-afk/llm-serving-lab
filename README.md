@@ -35,6 +35,26 @@ context length and concurrency change **quality, latency, throughput and memory*
 - **Profile generator**: turns frozen analysis outputs into verified capacity profiles; a test regenerates every committed verified profile
   from its source session and compares every field except the generator commit and content hash.
 
+### 關鍵圖表與 Gateway 架構 / Visual highlights & `capserve` architecture
+
+```mermaid
+flowchart LR
+  Client["OpenAI-compatible Client"] --> Guard["Pure ASGI Guard<br/>(pending cap, req-id, LIFO cleanup)"]
+  Guard --> Auth["API-Key SHA-256<br/>& Quota Check"]
+  Auth --> Tok["Local Tokenizer<br/>(prompt token budget)"]
+  Tok --> Adm["Cancellation-Safe FIFO Queue<br/>& Prefill TokenBucket Pacing"]
+  Adm --> Proxy["SSEFramer ProxyStream<br/>(disconnect -> abort upstream)"]
+  Proxy --> VLLM["vLLM / Engine<br/>(SLO-verified C_PROD)"]
+```
+
+| Multi-user vLLM P95 TTFT vs. Concurrency (Core B) | Throughput Scaling & KV Knee (Core B) |
+| :---: | :---: |
+| ![vLLM P95 TTFT](results/core_b/figures/p95_ttft_ms-uniform-formal.svg) | ![vLLM Output Throughput](results/core_b/figures/output_throughput-uniform-formal.svg) |
+
+| Single-user Quality–Memory Frontier on RTX 5070 Ti (Core A) | Single-user Decode tok/s on Apple M4 Pro Metal (Core A) |
+| :---: | :---: |
+| ![Quality-Memory Frontier RTX](results/core_a/figures/frontier-rtx-formal.svg) | ![Decode Speed M4 Pro](results/core_a/figures/decode-mac-formal.svg) |
+
 ### 重要發現 / Key findings
 
 1. **單一使用者的 decode 速度不和權重 bytes 成比例**：bytes 較少的配置較快，但加速比多半小於頻寬模型的預測。
@@ -239,8 +259,7 @@ WSL2 Ubuntu 22.04、CUDA 13；Qwen3.5 4B / 9B（GGUF Q8_0 / Q6_K / Q4_K_M、W4A1
     - 044 是 Stage V（Stage D 產品化的驗證研究：V-GW、V1、V2、V4）的事先登記，2026-10-31 凍結（mini `smoke-v-20261031`）；051 是 Stage V 的結果。
     - 052 是 Phase 3 的結案（正式設定不變、公開方式、授權）。
     - 045 / 046 是 Stage E1-D / E1-P 的結果（描述，不是檢定）；047 是 Stage E3 的結果；048 是 Stage Q（Q1、Q2）的結果；049 是 Stage Q3 的結果；050 是 Stage E2 的結果。
-- [docs/EXPERIMENT_RULES.md](docs/EXPERIMENT_RULES.md)、[docs/RESULTS_FORMAT.md](docs/RESULTS_FORMAT.md)、[docs/STORAGE_PLAN.md](docs/STORAGE_PLAN.md)。
-- [MACHINE_POLICY.md](MACHINE_POLICY.md)：兩台機器的分工與 lock。
+- [docs/EXPERIMENT_RULES.md](docs/EXPERIMENT_RULES.md)、[docs/RESULTS_FORMAT.md](docs/RESULTS_FORMAT.md)。
 - [configs/pins.toml](configs/pins.toml)：所有 pin。
   - 內容：runtime commit、模型 sha256、Stage B 實測值、vLLM lock。
   - 凍結狀態由測試強制。
