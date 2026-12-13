@@ -178,3 +178,7 @@
    - harness_sha256 `45b5ed36…`（`stage_e4_plan.harness_sha256()`）。
    - 三次 smoke 的 session 目錄（不含 raw/）都 commit 在 `results/stage_e/`。
 6. **凍結**：`configs/stage_e4.toml` 的 `freeze.e4 = true`、`smoke_e4 = "smoke-e4-20261213c"`；harness 沒有修改。正式 session 用凍結的 commit，在 WSL 保持開機的狀態下接著執行。
+7. **正式 `formal-20261213-e4`（中止，無效嘗試）**：部署凍結的 `f7873a6`，2026-12-13 06:52:34Z 在 GPU lock 下開始。
+   - 07:52Z 左右，使用者在對話中要求「先暫停」。runner 沒有暫停功能，所以送出 SIGTERM，07:52:44Z 收尾：status `aborted`，完成 12 / 24 次 boot（12 次都有效），伺服器已關閉，lock 已釋放。
+   - 依 §7，這是第一次無效嘗試，還允許重跑一次（新的 session id，24 次 boot 全部重跑）；這次的數據不分析。
+   - 中止前後都沒有看這次 session 的延遲。
