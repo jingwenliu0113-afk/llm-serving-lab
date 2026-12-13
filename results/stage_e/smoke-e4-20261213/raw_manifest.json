@@ -1,0 +1,17 @@
+{
+ "note": "raw/ is not in git (docs/STORAGE_PLAN.md); sha256 of every raw file",
+ "files": {
+  "raw/b1-B0-c25-mixed-r1.server.log": {
+   "sha256": "130f5d1e16d5a5568a90b6edfda4272b70788e5bfd519a7eaf1a9374fe04964d",
+   "size_bytes": 7168
+  },
+  "raw/b1-B0-c25-uniform-r1.server.log": {
+   "sha256": "482fc520aa24e372937c119ae729a8996f5c7eb02599b916bfc7b3ff1f0ff1c8",
+   "size_bytes": 7168
+  },
+  "raw/b1-T-c25-uniform-r1.server.log": {
+   "sha256": "e3a9fe1392d1c016281e2e2de44e1948c318720e5de5f5b756404e829edb6362",
+   "size_bytes": 7205
+  }
+ }
+}

@@ -6,8 +6,8 @@
 schema_version = 1
 
 [freeze]
-e4 = false                                                # 053 §7: true only after the smoke passed
-smoke_e4 = ""                                             # session id of the passed smoke (results/stage_e/<id>)
+e4 = true                                                 # frozen 2026-12-13 (053 §7)
+smoke_e4 = "smoke-e4-20261213c"                           # session id of the passed smoke (results/stage_e/<id>)
 
 [e4]
 seed = 20261008                                           # block order: Random(sha256("<seed>:stage_e:E4:block:<r>"))

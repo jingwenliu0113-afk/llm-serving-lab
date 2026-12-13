@@ -586,7 +586,7 @@ H-P1、H-P2、H-GW1–4、H-L1、H-L2、H-W0 supported，H-P3、H-W1、H-W2 not 
 
 ## 13. Stage E4 addendum：2K、C 25 的 H-B4 懲罰與排隊順序（decision 053）
 
-**狀態：DRAFT**。smoke 通過後連同 `configs/stage_e4.toml` 一起凍結（`freeze.e4 = true`）；凍結前沒有任何 E4 數據。
+**狀態：已凍結（2026-12-13，smoke `smoke-e4-20261213c`，`freeze.e4 = true`）**。凍結前沒有任何 E4 數據；前兩次 smoke 的失敗（模型 cache 被清空、一次 spill 判定）與處理見 decision 053 §9。
 本節只摘要；完整規則、揭露與事先預測見 decision 053。第 1–12 節不變，H-B4、025、050 的判定不受影響。
 
 - **問題**：2K、C 25 的短類 P95 TTFT 懲罰（約 5.4 倍）是不是主要來自短 request 在 FCFS 佇列中排在長 request 的 prefill 工作後面？

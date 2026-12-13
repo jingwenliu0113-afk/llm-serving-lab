@@ -1,6 +1,6 @@
 # 053 — Stage E4 事先登記：2K、C 25 的 H-B4 懲罰，是不是短 request 在 FCFS 佇列中排在長 request 的 prefill 工作後面？
 
-- 狀態：**DRAFT**（設計、harness 與測試）。smoke 通過後依 §7 凍結；凍結前沒有任何 E4 數據。
+- 狀態：**FROZEN**（2026-12-13，smoke `smoke-e4-20261213c`；`freeze.e4 = true`）。凍結前沒有任何 E4 數據（smoke 的延遲都遮蔽、沒有看）；凍結時沒有修改任何規則、門檻或讀法，只補上 §9 的執行紀錄。
 - 日期：2026-12-13
 - 對應：023、024（量、A5 類別、noise、A10）、025（2K 為 R6）、041 v3 §2、050（R4：C 25 的成因沒有確立）、052（Phase 3 結案）、PREREGISTRATION §13。
 - **使用者決定**（2026-12-13，對話中）：要求找出「2K 為什麼會飆到 5.4 倍的主因」，找不到就「實際去跑或是測試」；同日回報 RTX 已可使用。
@@ -148,3 +148,33 @@
 - C 25 的 U 由開頭同時送出的 request 決定。判定沿用 024 / 025 / 050 的量法，去掉開頭的版本只作描述。
 - 只有一個模型、一個 runtime 版本、一張 GPU。T 只測 512。KV 不能調高（熱 boot 上限約 4.14 GiB），所以「高負載、KV 不受限」的格子仍然做不出來。
 - allocator 未操弄，未檢驗。
+
+## 9. 執行紀錄
+
+1. **smoke `smoke-e4-20261213`（失敗，原因和 E4 無關）**：在 GPU lock 下，部署 `1b67b24`，2026-12-13 05:55:47–05:58:13Z。
+   - 前三次 boot（B0 uniform、B0 mixed、T uniform）都在載入模型時失敗（`LocalEntryNotFoundError`：offline 模式下 HF cache 中沒有 pin 住的 snapshot）。依「連續三次沒有 ready 就停止」的規則停止，其餘 5 次跳過。
+   - 原因：WSL 的 `~/.cache/huggingface/hub` 整個不見了（目錄 mtime 2026-12-12 13:13，WSL 時間）。Core B 的模型與 tokenizer 都不在；本專案的刪除紀錄沒有這筆。
+   - 沒有任何 bench 執行，沒有延遲數據。session 目錄留在 WSL 的 `results/stage_e/smoke-e4-20261213/` 作為紀錄。
+2. **重新下載模型**（使用者 2026-12-13 同意這次大型下載）：在 WSL 以 `huggingface_hub.snapshot_download` 下載 `RedHatAI/Qwen3.5-9B-quantized.w4a16@a398088c4228b0ae0c8c78df88fd1e4bf445f068` 到同一個 `HF_HOME`，再核對 pins 的大小與 sha256（結果見下一項）。
+   - 2026-12-13 06:03–06:17:58Z（WSL）。snapshot 共 11,456,889,836 B（pins 的 11,456,885,740 B 加上目錄本身的 4,096 B）。
+   - `model.safetensors` 10,950,193,416 B，sha256 `48e5ff6e04503c79e4e8101fc05ec4d0c4af48300c8902112f43b9d98ea2cd17`，和 pins 的 `48e5ff6e…cd17` 與大小相同；`model_mtp.safetensors` 486,582,848 B，與 pins 相同。
+   - pins 沒有這個 repo 的 tokenizer 雜湊；revision 是 commit hash，而且 A10 (a) 會逐 request 核對 prompt token 數與 pin 住的 dataset 是否一致。
+3. **plan 檔遺失**：第一次重跑時，WSL 在兩次連線之間重啟過，`/tmp` 被清掉，plan 檔不見，runner 在任何 boot 之前就退出（06:18:53Z）。之後 plan 改放在家目錄。
+4. **smoke `smoke-e4-20261213b`（失敗：一次 spill 判定）**：同一個部署（`1b67b24`）與同一份 smoke plan，06:19:13–06:35:43Z。
+   - 8 次 boot 都跑完，7 次有效。除了 `no_spill` 與 `every_boot_valid`，其他檢查都通過：
+     - 涵蓋全部 (格, mix)、A10、T 與 PT 的 chunk 檢查；
+     - priority record：兩個 wrapper boot 都恰好標出 idx 4、10；
+     - scheduling_policy：P、PT 為 priority，B0、T 為 fcfs；
+     - block 數都是 248；derived 與順序描述都存在；teardown 乾淨。
+   - 無效的是第一個 boot（B0 uniform）。Windows 共享顯存在 ready 時是 142.1 MiB，bench 後是 207.1 MiB，差 65.0 MiB，達到 031 的 64 MiB 門檻（≥ 64 即判 spill）。
+   - 型態（描述，沒有看延遲）：
+     - 共享顯存的讀數只在約 62、約 143、約 206 MiB 三個值之間，間隔約 64 MiB；
+     - 其餘 7 次 boot 在 ready 時就已經是 206 MiB，bench 後的差為 +2 或 −62 MiB；
+     - 只有 WSL 重啟後的第一個伺服器在 ready 時停在低檔。
+   - 處理：031 的門檻是凍結的，不修改。改為保持 WSL 開機（一個只執行 sleep、不使用 GPU 的連線），再重跑 smoke。正式 session 也在 WSL 保持開機的狀態下接著執行。
+5. **smoke `smoke-e4-20261213c`（通過）**：同一個部署（`1b67b24`）與同一份 smoke plan，06:36:47–06:51:47Z，WSL 保持開機。
+   - 8 / 8 次 boot 有效，§7 的 11 項檢查都通過；measured blocks 都是 248。
+   - 共享顯存在每次 ready 時都是 206.2 MiB，bench 後的差為 +2.0 或 −62.0 MiB。
+   - harness_sha256 `45b5ed36…`（`stage_e4_plan.harness_sha256()`）。
+   - 三次 smoke 的 session 目錄（不含 raw/）都 commit 在 `results/stage_e/`。
+6. **凍結**：`configs/stage_e4.toml` 的 `freeze.e4 = true`、`smoke_e4 = "smoke-e4-20261213c"`；harness 沒有修改。正式 session 用凍結的 commit，在 WSL 保持開機的狀態下接著執行。

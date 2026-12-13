@@ -1,0 +1,45 @@
+{
+ "note": "raw/ is not in git (docs/STORAGE_PLAN.md); sha256 of every raw file",
+ "files": {
+  "raw/b1-B0-c25-mixed-r1.server.log": {
+   "sha256": "dfbfd14e7a1f406d9819bb8fcc51b3c2343ab81e5278e80e1c97dded0125481e",
+   "size_bytes": 137265
+  },
+  "raw/b1-B0-c25-uniform-r1.server.log": {
+   "sha256": "3dbc5741873199fe5d0f6fed987ed5ee6949a7f4d7078645c033ef2330077dd0",
+   "size_bytes": 103094
+  },
+  "raw/b1-P-c25-mixed-r1.priority.json": {
+   "sha256": "d9135551eddef192cb92734610496266610d0e5e9078a78650876c2904b219b2",
+   "size_bytes": 132
+  },
+  "raw/b1-P-c25-mixed-r1.server.log": {
+   "sha256": "49eaa043f2556071781d77fca0788d088ec91beb7b108e85bf49798e729304b4",
+   "size_bytes": 137294
+  },
+  "raw/b1-P-c25-uniform-r1.server.log": {
+   "sha256": "ac378744bd5281d0edc980a9ed717b5417be9e027b7d27f6a0e53e4bf37c77c4",
+   "size_bytes": 104980
+  },
+  "raw/b1-PT-c25-mixed-r1.priority.json": {
+   "sha256": "d9135551eddef192cb92734610496266610d0e5e9078a78650876c2904b219b2",
+   "size_bytes": 132
+  },
+  "raw/b1-PT-c25-mixed-r1.server.log": {
+   "sha256": "2ac3993f7e130be719401ba1dc0402f76ac29bac1ec96f7c42fcffe26e21ba16",
+   "size_bytes": 151228
+  },
+  "raw/b1-PT-c25-uniform-r1.server.log": {
+   "sha256": "719247ac09fccb64d2d091b4551d9a014bf8778293d70f56436237d13ad1a377",
+   "size_bytes": 106216
+  },
+  "raw/b1-T-c25-mixed-r1.server.log": {
+   "sha256": "738bc51b55c860958db26cadb6f588c3f8b306c79a933880bdee8eaf217ffc1e",
+   "size_bytes": 149987
+  },
+  "raw/b1-T-c25-uniform-r1.server.log": {
+   "sha256": "c4428c7dcf9fe005435a2faae41eaf57fd93a1035df38db7382e99dd5132065a",
+   "size_bytes": 106285
+  }
+ }
+}

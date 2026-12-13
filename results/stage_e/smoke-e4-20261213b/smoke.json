@@ -1,0 +1,76 @@
+{
+ "ok": false,
+ "checks": {
+  "covered": true,
+  "every_boot_valid": false,
+  "a10": true,
+  "chunk_checks": true,
+  "priority_records": true,
+  "scheduling_policy": true,
+  "blocks": true,
+  "derived": true,
+  "order_stats": true,
+  "no_spill": false,
+  "teardown_clean": true
+ },
+ "covered": [
+  [
+   "B0@25",
+   "mixed"
+  ],
+  [
+   "B0@25",
+   "uniform"
+  ],
+  [
+   "P@25",
+   "mixed"
+  ],
+  [
+   "P@25",
+   "uniform"
+  ],
+  [
+   "PT@25",
+   "mixed"
+  ],
+  [
+   "PT@25",
+   "uniform"
+  ],
+  [
+   "T@25",
+   "mixed"
+  ],
+  [
+   "T@25",
+   "uniform"
+  ]
+ ],
+ "measured_blocks": {
+  "B0": 248,
+  "T": 248,
+  "P": 248,
+  "PT": 248
+ },
+ "scheduling_policy": {
+  "b1-B0-c25-uniform-r1": "fcfs",
+  "b1-B0-c25-mixed-r1": "fcfs",
+  "b1-T-c25-uniform-r1": "fcfs",
+  "b1-T-c25-mixed-r1": "fcfs",
+  "b1-P-c25-uniform-r1": "priority",
+  "b1-P-c25-mixed-r1": "priority",
+  "b1-PT-c25-uniform-r1": "priority",
+  "b1-PT-c25-mixed-r1": "priority"
+ },
+ "priority_long_indices": {
+  "b1-P-c25-mixed-r1": [
+   4,
+   10
+  ],
+  "b1-PT-c25-mixed-r1": [
+   4,
+   10
+  ]
+ }
+}
