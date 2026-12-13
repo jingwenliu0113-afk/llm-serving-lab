@@ -583,3 +583,22 @@ H-D6 U2K-var not supported、U8K-var supported；H-D7 兩點 supported。本節�
 成立的單位：PACE-8K、VG-32K、VG-M8K-T、V1-2K、V1-8K；PACE-2K 被 var 那一對否決；W1 不成立（W-90、W-50 FAIL）。
 H-P1、H-P2、H-GW1–4、H-L1、H-L2、H-W0 supported，H-P3、H-W1、H-W2 not supported；H-GW4 沒有如預測（預測 MARGINAL 或 FAIL），其他 11 個如預測；不是 hypothesis 的對照組 F-U2K-var 也沒有如預測（預測 FAIL，實測 PASS），PACE-2K 的否決由它觸發。
 正式釘選沒有改變。本節規則沒有改變。〕
+
+## 13. Stage E4 addendum：2K、C 25 的 H-B4 懲罰與排隊順序（decision 053）
+
+**狀態：DRAFT**。smoke 通過後連同 `configs/stage_e4.toml` 一起凍結（`freeze.e4 = true`）；凍結前沒有任何 E4 數據。
+本節只摘要；完整規則、揭露與事先預測見 decision 053。第 1–12 節不變，H-B4、025、050 的判定不受影響。
+
+- **問題**：2K、C 25 的短類 P95 TTFT 懲罰（約 5.4 倍）是不是主要來自短 request 在 FCFS 佇列中排在長 request 的 prefill 工作後面？
+  使用者 2026-12-13 要求；設計前的事後描述（工作量模型與 Q 的相關 0.98）揭露在 `results/stage_e/prereg-e4/`。
+- **設計**：2 × 2，排程政策（FCFS / vLLM 內建的 priority）× long prefill threshold（無 / 512），L 2048、C 25、KV 4 GiB。
+  格子為 B0@25、T@25、P@25、PT@25，uniform 與 mixed 各 3 次 restart，共 24 次 boot。
+  P、PT 的 mixed 中，長類 request 帶 priority 1，短類使用預設的 0。
+- **操弄檢查**：伺服器的 non-default args（`scheduling_policy`）；client wrapper 的 record 必須恰好標出長類。
+- **量與類別**：沿用 024 A5 與 041 v3 §2.2（f、m、E / I，m ≥ 0.20）；H-C0 閘門用 `h_b4_values`。
+- **Hypotheses**（預測寫在數據之前）：H-E4-0 與 H-E4-R 預測 supported（已知）；H-E4a（P@25 為 E）預測 supported（信心中）；
+  H-E4b（PT@25 為 E 且類別 M）預測 supported（信心中偏低）。
+- **解讀表**：R0（閘門失敗）、R0c（incomplete）、R1（P 為 E 且類別 M：主因是等待順序）、
+  R2（PT 為 E 且類別 M：主因是長類的 prefill 工作，順序與 budget 要一起移除）、R3（部分）、R4（兩者都不是主因）。
+- **session**：smoke 一次，正式一次（上限 4 h），最多一次無效嘗試加一次重跑。
+- **輸出**：`results/stage_e/<session>/`，分析由 `benchmarks/stage_e4_analysis.py` 寫入新的目錄。

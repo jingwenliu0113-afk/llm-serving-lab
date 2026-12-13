@@ -1,0 +1,22 @@
+# Stage E4 settings: decision 053 (is the 2K C 25 H-B4 penalty mainly short requests waiting behind long requests'
+# prefill work in vLLM's FCFS order?), PREREGISTRATION §13. benchmarks/stage_e4_plan.py refuses a formal plan until
+# freeze.e4 is true and the smoke passed. Every server is 024's observed B0 or T (pins [core_b] / [stage_b] / [advanced]
+# are read only); P and PT add vLLM's own --scheduling-policy priority, and their mixed clients send the long requests
+# with priority long_priority (shorts keep vLLM's default 0; lower is served first).
+schema_version = 1
+
+[freeze]
+e4 = false                                                # 053 §7: true only after the smoke passed
+smoke_e4 = ""                                             # session id of the passed smoke (results/stage_e/<id>)
+
+[e4]
+seed = 20261008                                           # block order: Random(sha256("<seed>:stage_e:E4:block:<r>"))
+L = 2048
+C = 25                                                    # 024's C_knee at 2K (Core B's H-B4 cell)
+restarts = 3
+long_priority = 1                                         # P / PT mixed: the priority sent with every long request
+long_min_tokens = 2049                                    # long = prompt >= this (shorts 1,920 tokens, longs 32,640)
+expected_blocks = { B0 = 248, T = 248, P = 248, PT = 248 }
+m_effective = 0.20                                        # E: category M / P and ln(M0 / Mc) >= 0.20 (041 v3 §2.2)
+specificity = 0.10                                        # |ln(U_P / U_B0)| <= 0.10: the policy alone leaves uniform
+cap_hours = 4.0                                           # lock-holding cap of the formal session

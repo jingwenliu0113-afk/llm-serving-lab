@@ -1,0 +1,36 @@
+decomp B0 L2048 C25 uniform r1: p95=4259 p95_excl_first_C=996 tail_Q=3088 tail_P=1001 tail_F=297 median_Q=0.005 req_per_s=2.520 prompt_tok_per_s=4838 long_token_share=0.000
+decomp B0 L2048 C25 uniform r2: p95=4258 p95_excl_first_C=996 tail_Q=3088 tail_P=999 tail_F=299 median_Q=0.006 req_per_s=2.519 prompt_tok_per_s=4836 long_token_share=0.000
+decomp B0 L2048 C25 uniform r3: p95=4262 p95_excl_first_C=996 tail_Q=3077 tail_P=1000 tail_F=310 median_Q=0.005 req_per_s=2.517 prompt_tok_per_s=4833 long_token_share=0.000
+decomp B0 L2048 C25 mixed r1: p95=23152 p95_excl_first_C=23261 tail_Q=22513 tail_P=985 tail_F=390 median_Q=8845 req_per_s=0.954 prompt_tok_per_s=4765 long_token_share=0.654
+decomp B0 L2048 C25 mixed r2: p95=23163 p95_excl_first_C=23274 tail_Q=22524 tail_P=985 tail_F=390 median_Q=8850 req_per_s=0.954 prompt_tok_per_s=4762 long_token_share=0.654
+decomp B0 L2048 C25 mixed r3: p95=23289 p95_excl_first_C=23330 tail_Q=21608 tail_P=985 tail_F=384 median_Q=9727 req_per_s=0.954 prompt_tok_per_s=4762 long_token_share=0.654
+workahead B0 L2048 C25 mixed r1: rate_tok_s=4817 n=202 corr=0.981 slope=0.955 tail_Q=22751 tail_pred=23482 tail_long_share=0.781 all_long_share=0.702
+workahead B0 L2048 C25 mixed r2: rate_tok_s=4815 n=202 corr=0.984 slope=0.954 tail_Q=22762 tail_pred=23491 tail_long_share=0.781 all_long_share=0.702
+workahead B0 L2048 C25 mixed r3: rate_tok_s=4819 n=202 corr=0.985 slope=0.958 tail_Q=21876 tail_pred=22298 tail_long_share=0.773 all_long_share=0.700
+decomp K3 L2048 C25 uniform r1: p95=4262 p95_excl_first_C=996 tail_Q=3089 tail_P=1000 tail_F=299 median_Q=0.005 req_per_s=2.517 prompt_tok_per_s=4833 long_token_share=0.000
+decomp K3 L2048 C25 uniform r2: p95=4260 p95_excl_first_C=996 tail_Q=3088 tail_P=1000 tail_F=298 median_Q=0.005 req_per_s=2.518 prompt_tok_per_s=4835 long_token_share=0.000
+decomp K3 L2048 C25 uniform r3: p95=4258 p95_excl_first_C=996 tail_Q=3087 tail_P=999 tail_F=297 median_Q=0.005 req_per_s=2.520 prompt_tok_per_s=4838 long_token_share=0.000
+decomp K3 L2048 C25 mixed r1: p95=28566 p95_excl_first_C=30077 tail_Q=28607 tail_P=939 tail_F=368 median_Q=17609 req_per_s=0.914 prompt_tok_per_s=4564 long_token_share=0.654
+decomp K3 L2048 C25 mixed r2: p95=28603 p95_excl_first_C=30119 tail_Q=28637 tail_P=940 tail_F=368 median_Q=17623 req_per_s=0.914 prompt_tok_per_s=4561 long_token_share=0.654
+decomp K3 L2048 C25 mixed r3: p95=28586 p95_excl_first_C=30103 tail_Q=28617 tail_P=939 tail_F=368 median_Q=17604 req_per_s=0.914 prompt_tok_per_s=4564 long_token_share=0.654
+workahead K3 L2048 C25 mixed r1: rate_tok_s=5132 n=202 corr=0.974 slope=1.068 tail_Q=28995 tail_pred=26920 tail_long_share=0.787 all_long_share=0.713
+workahead K3 L2048 C25 mixed r2: rate_tok_s=5127 n=202 corr=0.986 slope=1.064 tail_Q=29027 tail_pred=26944 tail_long_share=0.787 all_long_share=0.714
+workahead K3 L2048 C25 mixed r3: rate_tok_s=5132 n=202 corr=0.980 slope=1.068 tail_Q=29007 tail_pred=26917 tail_long_share=0.787 all_long_share=0.714
+decomp T L2048 C25 uniform r1: p95=4567 p95_excl_first_C=2064 tail_Q=2916 tail_P=1843 tail_F=148 median_Q=0.006 req_per_s=2.517 prompt_tok_per_s=4833 long_token_share=0.000
+decomp T L2048 C25 uniform r2: p95=4562 p95_excl_first_C=2063 tail_Q=2912 tail_P=1843 tail_F=148 median_Q=0.007 req_per_s=2.517 prompt_tok_per_s=4832 long_token_share=0.000
+decomp T L2048 C25 uniform r3: p95=4560 p95_excl_first_C=2063 tail_Q=2914 tail_P=1843 tail_F=143 median_Q=0.007 req_per_s=2.518 prompt_tok_per_s=4835 long_token_share=0.000
+decomp T L2048 C25 mixed r1: p95=21723 p95_excl_first_C=21741 tail_Q=18965 tail_P=3281 tail_F=311 median_Q=5744 req_per_s=0.799 prompt_tok_per_s=3988 long_token_share=0.654
+decomp T L2048 C25 mixed r2: p95=21411 p95_excl_first_C=21449 tail_Q=17692 tail_P=4469 tail_F=301 median_Q=5944 req_per_s=0.790 prompt_tok_per_s=3943 long_token_share=0.654
+decomp T L2048 C25 mixed r3: p95=21828 p95_excl_first_C=22679 tail_Q=19653 tail_P=3774 tail_F=296 median_Q=6160 req_per_s=0.778 prompt_tok_per_s=3881 long_token_share=0.654
+workahead T L2048 C25 mixed r1: rate_tok_s=2035 n=202 corr=0.620 slope=0.260 tail_Q=20531 tail_pred=49694 tail_long_share=0.821 all_long_share=0.771
+workahead T L2048 C25 mixed r2: rate_tok_s=2000 n=202 corr=0.546 slope=0.246 tail_Q=19994 tail_pred=49398 tail_long_share=0.818 all_long_share=0.770
+workahead T L2048 C25 mixed r3: rate_tok_s=1821 n=202 corr=0.528 slope=0.230 tail_Q=21409 tail_pred=52539 tail_long_share=0.830 all_long_share=0.771
+decomp B0 L8192 C8 uniform r1: p95=2481 p95_excl_first_C=2480 tail_Q=1594 tail_P=2109 tail_F=340 median_Q=0.006 req_per_s=0.633 prompt_tok_per_s=5101 long_token_share=0.000
+decomp B0 L8192 C8 uniform r2: p95=2817 p95_excl_first_C=2815 tail_Q=1821 tail_P=2100 tail_F=337 median_Q=0.006 req_per_s=0.633 prompt_tok_per_s=5102 long_token_share=0.000
+decomp B0 L8192 C8 uniform r3: p95=2480 p95_excl_first_C=2480 tail_Q=1594 tail_P=2109 tail_F=340 median_Q=0.005 req_per_s=0.633 prompt_tok_per_s=5102 long_token_share=0.000
+decomp B0 L8192 C8 mixed r1: p95=7780 p95_excl_first_C=7542 tail_Q=5586 tail_P=2238 tail_F=310 median_Q=0.005 req_per_s=0.474 prompt_tok_per_s=4986 long_token_share=0.310
+decomp B0 L8192 C8 mixed r2: p95=7786 p95_excl_first_C=7544 tail_Q=5588 tail_P=2239 tail_F=310 median_Q=0.005 req_per_s=0.474 prompt_tok_per_s=4983 long_token_share=0.310
+decomp B0 L8192 C8 mixed r3: p95=7782 p95_excl_first_C=7541 tail_Q=5587 tail_P=2238 tail_F=310 median_Q=0.005 req_per_s=0.474 prompt_tok_per_s=4985 long_token_share=0.310
+workahead B0 L8192 C8 mixed r1: rate_tok_s=4668 n=173 corr=0.987 slope=0.773 tail_Q=5385 tail_pred=6628 tail_long_share=0.830 all_long_share=0.153
+workahead B0 L8192 C8 mixed r2: rate_tok_s=4668 n=173 corr=0.987 slope=0.773 tail_Q=5387 tail_pred=6627 tail_long_share=0.830 all_long_share=0.154
+workahead B0 L8192 C8 mixed r3: rate_tok_s=4666 n=173 corr=0.987 slope=0.773 tail_Q=5386 tail_pred=6607 tail_long_share=0.862 all_long_share=0.153
