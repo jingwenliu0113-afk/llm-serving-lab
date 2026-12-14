@@ -588,6 +588,7 @@ H-P1、H-P2、H-GW1–4、H-L1、H-L2、H-W0 supported，H-P3、H-W1、H-W2 not 
 
 **狀態：已凍結（2026-12-13，smoke `smoke-e4-20261213c`，`freeze.e4 = true`）**。凍結前沒有任何 E4 數據；前兩次 smoke 的失敗（模型 cache 被清空、一次 spill 判定）與處理見 decision 053 §9。
 本節只摘要；完整規則、揭露與事先預測見 decision 053。第 1–12 節不變，H-B4、025、050 的判定不受影響。
+〔凍結後註記，2026-12-14：第一次正式嘗試 `formal-20261213-e4` 因使用者要求中止（無效）；重跑 `formal-20261214-e4b` 有效（24 / 24），結果見 decision 054（讀法 R1：P@25 為 E、類別 M；H-E4-0、H-E4-R、H-E4a、H-E4b 都 supported）。本節規則沒有改變。〕
 
 - **問題**：2K、C 25 的短類 P95 TTFT 懲罰（約 5.4 倍）是不是主要來自短 request 在 FCFS 佇列中排在長 request 的 prefill 工作後面？
   使用者 2026-12-13 要求；設計前的事後描述（工作量模型與 Q 的相關 0.98）揭露在 `results/stage_e/prereg-e4/`。

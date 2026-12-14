@@ -64,7 +64,8 @@ flowchart LR
    代價是權重檔多約 26%、decode 慢約 9–15%。WikiText 可能在預訓練資料中，跨 size 的差距可能部分反映記憶能力（005）。
 3. **多使用者 serving**（vLLM）：2K / 8K / 32K 的吞吐量 knee 在並發 25 / 8 / 2，落在事先預測的 KV cache 容量 C_KV（35 / 13 / 3）的
    ½ 到 2 倍之間（H-B2；不是因果檢驗）。在 knee 的並發下混入 10% 的 32K request，短 request 的 P95 TTFT 增加 444%（2K）與 175%（8K）。
-   8K 的主因是長 request 的 chunked prefill 占滿每個 step 的 token budget；2K 的成因沒有確立。
+   8K 的主因是長 request 的 chunked prefill 占滿每個 step 的 token budget。2K 的主因由之後的操弄實驗（Stage E4，054）確立為 FCFS 排隊順序：
+   只讓短 request 排到等待中的長 request 前面，短 request 的 P95 TTFT 從 23.9 s 降到 7.8 s（mixed ÷ uniform 從 5.4 倍降到 1.8 倍），剩下約 1/3 沒有確立。
 4. **SLO 下的最大並發寫成產品上限**：SLO 為短 request 的 P95 TTFT 2 s（2K）/ 6 s（8K）、mixed 中 32K request ≤ 20 s、P95 TPOT 100 ms，
    以穩態時間窗判定並留 5% 的 guard band。在封閉迴路、輸出 128 token 下，uniform 2K 為 32、8K 為 8、混入長 request 時為 2（不含開場湧入）；
    產生器把它寫成 profile，正式設定以 uniform-2k（32）准入。
@@ -87,8 +88,9 @@ flowchart LR
    may partly reflect memorization (005).
 3. **Multi-user serving** (vLLM): the throughput knee sits at concurrency 25 / 8 / 2 for 2K / 8K / 32K contexts, within the preregistered
    ½× to 2× of KV-cache capacity C_KV (35 / 13 / 3) (H-B2; not a causal test). At the knee concurrency, adding 10% 32K requests raises
-   short-request P95 TTFT by 444% (2K) and 175% (8K). At 8K the cause is long requests' chunked prefill filling each step's token budget;
-   at 2K the cause was not established.
+   short-request P95 TTFT by 444% (2K) and 175% (8K). At 8K the cause is long requests' chunked prefill filling each step's token budget.
+   At 2K a later manipulation experiment (Stage E4, 054) identified FCFS queue order as the main cause: serving short requests ahead of
+   waiting long ones cut their P95 TTFT from 23.9 s to 7.8 s (mixed ÷ uniform from 5.4× to 1.8×); the remaining third is not established.
 4. **SLO-bound concurrency as a product limit**: the SLO is short-request P95 TTFT 2 s (2K) / 6 s (8K), ≤ 20 s for 32K requests in the
    mixed workload, and P95 TPOT 100 ms, judged on the steady-state window with a 5% guard band. With a closed loop and 128-token outputs,
    the maximum concurrency is 32 for uniform 2K, 8 for uniform 8K and 2 with long requests mixed in (start-up burst excluded);
@@ -192,6 +194,8 @@ WSL2 Ubuntu 22.04、CUDA 13；Qwen3.5 4B / 9B（GGUF Q8_0 / Q6_K / Q4_K_M、W4A1
 >     - Stage E1-P（046，描述）：滑移的觸發（F 尖峰）和 prompt 內容還是 bench 中的位置綁定：無法判定（觸發太少；seed B 在 12 個 bench 中沒有尖峰）。
 >     - Stage E2（050）：T 在 2K、C 8 有效（KV 4 與 2.5 GiB），在 C 25 無效；結果符合 S（負載），
 >       但和負載 × KV 的交互作用分不開，C 25 的成因沒有確立（讀法 R4）。
+>     - Stage E4（053 / 054，Phase 3 結案後加做）：在 2K、C 25 只把短 request 排到等待中的長 request 前面（vLLM priority 排程），
+>       就移除 2/3 的懲罰（讀法 R1：主因是 FCFS 排隊順序）；T512 單獨仍無效。剩下約 1/3 沒有確立，長 request 的 P95 TTFT 變成 3.2 倍。
 >     - Stage E3（047，兩個平台各自判定，不比較快慢）：H-E3a（跨 size 的非比例成分）Mac、RTX 各自 supported；
 >       H-E3b（Q4_K_M 對 Q4_0 的配方層級格式成本）Mac supported，RTX not supported（格式效應在兩個 size 不一致，不解讀，也不表示 RTX 沒有格式成本）；
 >       依固定寫法，原因依平台而異。H-A2 仍是 refuted。
@@ -259,6 +263,7 @@ WSL2 Ubuntu 22.04、CUDA 13；Qwen3.5 4B / 9B（GGUF Q8_0 / Q6_K / Q4_K_M、W4A1
     - 044 是 Stage V（Stage D 產品化的驗證研究：V-GW、V1、V2、V4）的事先登記，2026-10-31 凍結（mini `smoke-v-20261031`）；051 是 Stage V 的結果。
     - 052 是 Phase 3 的結案（正式設定不變、公開方式、授權）。
     - 045 / 046 是 Stage E1-D / E1-P 的結果（描述，不是檢定）；047 是 Stage E3 的結果；048 是 Stage Q（Q1、Q2）的結果；049 是 Stage Q3 的結果；050 是 Stage E2 的結果。
+    - 053 / 054 是 Stage E4（Phase 3 結案後，2026-12 應使用者要求加做：2K 懲罰與排隊順序）的事先登記與結果；053 於 2026-12-13 凍結（`f7873a6`）。
 - [docs/EXPERIMENT_RULES.md](docs/EXPERIMENT_RULES.md)、[docs/RESULTS_FORMAT.md](docs/RESULTS_FORMAT.md)。
 - [configs/pins.toml](configs/pins.toml)：所有 pin。
   - 內容：runtime commit、模型 sha256、Stage B 實測值、vLLM lock。
@@ -672,6 +677,28 @@ f 是 mixed 對短類的懲罰被移除的比例；m 是 mixed 短類 P95 本身
   - 只有一個 session，SE 只含同 session 內 3 次 restart 的雜訊；和 025 的並列是跨 session 的描述。allocator 仍未操弄、未檢驗。
   - 不改變 H-B4、025 的判定（2K 仍是 R6、T512 仍是 N）或任何產品設定。
 
+#### Stage E4：2K 的懲罰與排隊順序（decision [054](docs/decisions/054-stage-e4-results.md)；Phase 3 結案後加做）
+
+session：`formal-20261214-e4b`（24 / 24 次 boot 有效；凍結 commit `f7873a6`）。第一次正式嘗試因使用者要求中止，依 053 §7 算一次無效嘗試，數據不分析；這是唯一一次重跑。
+全部 L 2048、C 25、KV 4 GiB。2 × 2：排程（FCFS / vLLM 內建的 priority，長 request 帶 priority 1）× chunk（無 / T512）。
+問題：2K 的短 request 在 mixed 中慢 5.4 倍，是因為排在等待中的 32K request 後面（順序），還是長 request 的 prefill 占住 step（budget）？
+
+| 格 | uniform P95（ms） | mixed P95（ms） | mixed ÷ uniform | f | 類別 | 有效（E）/ 無效（I） | 長 request 的 P95 TTFT（ms） |
+|---|---|---|---|---|---|---|---|
+| B0（FCFS） | 4,400 | 23,856 | 5.42 | 參照 | | | 23,993 |
+| T（FCFS + T512） | 4,713 | 22,465 | 4.77 | 0.076 | N | **I** | 40,481 |
+| P（priority） | 4,423 | 7,763 | 1.76 | 0.667 | M | **E** | 75,793 |
+| PT（priority + T512） | 4,709 | 8,526 | 1.81 | 0.649 | M | **E** | 165,181 |
+
+- 讀法 **R1**（053 §6）：**主因是短 request 在 FCFS 佇列中排在等待中的長 request 後面**。只改變順序就移除 2/3 的 log 懲罰，uniform 不受影響（|ln(U_P/U_B0)| 0.005）。
+  B0 重現 H-B4（+442.2%）；T512 單獨仍無效，和 025、050 一致。hypotheses H-E4-0、H-E4-R、H-E4a、H-E4b 都 supported，預測都對。
+- 限定：
+  - 「過半」依賴凍結的量法：U 由開頭同時送出的 25 個 request 決定。去掉這 25 個的穩態量法下，比值從 23.2 倍降到 7.6 倍，只移除 36% 的 log 懲罰；mixed 短類 P95 本身降 67%。
+  - 剩下約 1/3 沒有確立（描述）：priority 不會搶占執行中的 request，短 request 仍要等已經開始的 32K prefill（尾端仍等約 6.6 s）。加上 T512（PT）沒有再改善，還有 preemption 與 throughput −39%。
+  - 代價：長 request 的 P95 TTFT 變成 3.2 倍（P）與 6.9 倍（PT）。這是成因實驗，不是產品建議；產品設定不變。
+  - 兩個描述性預測不成立：FCFS 下也有 21–26% 的長短配對是短 request 先被准入（預測約 0，原因沒有查）；P 下尾端等待期間長類工作的份額沒有下降（0.835）。
+  - 只有一個 session、一個模型（Qwen3.5-9B W4A16）、vLLM 0.30.0、2K、C 25。不改變 H-B4、025（R6）、050（R4）的判定。
+
 #### Stage E3：H-A2 被推翻的原因（decision [047](docs/decisions/047-stage-e3-results.md)）
 
 sessions：`formal-20261031-e3-metal`、`formal-20261031-e3-cuda`（各 26 / 26 ok，env 有效）。只量 L 2048，每格 3 次重複，每個平台一個 session；兩個平台各自判定，不合併，不比較快慢。
@@ -801,6 +828,8 @@ sessions：`formal-20261031-v-adm`（V2、V4；25 / 25 有效，1.77 h）、`for
 - H-B4 的機制：只在 8K 隔離出主因（Advanced R1）。2K 落在 R6：T、G、TG 都沒有移除過半，KV 可能有關，但未確立（未達 R5）。allocator 沒有操弄。
   - Phase 3 Stage E2（050）：T512 在 2K、C 25 仍無效，在 C 8（KV 4 GiB 與 2.5 GiB）有效；讀法 R4，C 25 的成因仍沒有確立
     （符合 S，但和負載 × KV 的交互作用分不開）；allocator 仍未操弄、未檢驗。
+  - Stage E4（054）：主因確立為 FCFS 排隊順序（R1），但只限 2K、C 25、KV 4 GiB、這個模型與 vLLM 0.30.0；「移除過半」依賴含開頭湧入的凍結量法
+    （穩態量法下只移除 36%）；剩下約 1/3（推測是已開始的長 request prefill）沒有檢驗；其他 C、L 沒有量。
 - Advanced 只測了一個 chunk threshold（512）與一個 KV 劑量（3 GiB）；其他值、其他模型與 runtime 版本的效果未知。
   - Phase 3 另外只測了 threshold 256（只在 2K、C 25，沒有鑑別力）與 KV 2.5 GiB（只在 2K、C 8；H-E2k not supported，a 0.042 < 0.20），
     以及 Stage D 中 T = 512 在 8K 的容量（042）。其他 threshold、KV 劑量、C、L、模型與 runtime 版本仍未知。
@@ -836,6 +865,7 @@ Stage V（051）之後：V1 的兩個 `validated` class 與 PACE-8K 有 verified
       032 的偏高比例和 Phase 1 不同（需要多個 session）。
 - **2K 的 H-B4 成因**：落在 R6（KV 可能有關，但未確立），分解與操弄不一致。
   - Phase 3 Stage E2（050）：讀法 R4，依 041 以條件式結論結束，C 25 的成因沒有確立；「高負載、KV 不受限」的格子做不出來，仍是未解的部分。
+  - Stage E4（054，Phase 3 結案後加做）：C 25 的主因確立為 FCFS 排隊順序（R1）。仍開放：剩下約 1/3 的成因、其他 C 與 L、priority 對長 request 的代價怎麼取捨。
 - **其他 Advanced 項目**：fixed-SLO 最大並發（已由 Phase 2 的 Stage C 回答，見 035）、其他 chunk threshold 或 KV 劑量、prefix caching、allocator 的操弄。
   - Phase 3：E2 量了 threshold 256（只在 2K、C 25；也無效，但依 041 的附註沒有鑑別力，不能據此判斷 threshold 大小）、KV 2.5 GiB（只在 2K、C 8；H-E2k not supported），
     以及 prefix caching 的能力檢查（H-E2e supported；只是能力檢查，不是 H-B4 的機制檢驗；限這個模型、vLLM 0.30.0 與開頭同時送出的量法，不是穩態效果）；
